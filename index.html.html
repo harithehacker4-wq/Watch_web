@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Brands Catalog</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172033;
+}
+
+header {
+  padding: 35px 20px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(135deg, #111827, #334155);
+}
+
+header h1 {
+  margin: 0 0 10px;
+  font-size: 38px;
+}
+
+header p {
+  margin: 0;
+  color: #dbeafe;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px;
+}
+
+.controls input,
+.controls select {
+  min-width: 220px;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  font-size: 16px;
+}
+
+#watchCount {
+  text-align: center;
+  color: #64748b;
+}
+
+#watchList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+  max-width: 1250px;
+  padding: 15px 20px 45px;
+  margin: auto;
+}
+
+.watch-card {
+  overflow: hidden;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+  transition: 0.2s;
+}
+
+.watch-card:hover {
+  transform: translateY(-5px);
+}
+
+.watch-image {
+  height: 235px;
+  background: #e2e8f0;
+}
+
+.watch-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.watch-info {
+  padding: 18px;
+}
+
+.brand {
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.watch-name {
+  margin: 7px 0;
+  font-size: 21px;
+}
+
+.description {
+  min-height: 42px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.price {
+  margin: 14px 0;
+  color: #047857;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.watch-link,
+.details-button {
+  display: inline-block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px;
+  border: 0;
+  border-radius: 7px;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.watch-link {
+  background: #111827;
+}
+
+.watch-link:hover {
+  background: #374151;
+}
+
+.details-button {
+  background: #2563eb;
+}
+
+.details-button:hover {
+  background: #1d4ed8;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,0.7);
+}
+
+.modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  padding: 25px;
+  border-radius: 14px;
+  background: white;
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 15px;
+  color: #64748b;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.modal-box h2 {
+  margin-top: 0;
+}
+
+.modal-box p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+footer {
+  padding: 22px;
+  color: #cbd5e1;
+  text-align: center;
+  background: #111827;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⌚ Watch Brands</h1>
+  <p>Watch images, prices, model details, and official brand links</p>
+</header>
+
+<div class="controls">
+  <input
+    id="searchBox"
+    type="text"
+    placeholder="Search brand or model..."
+  >
+
+  <select id="categoryBox">
+    <option value="all">All Categories</option>
+    <option value="Luxury">Luxury</option>
+    <option value="Premium">Premium</option>
+    <option value="Affordable">Affordable</option>
+    <option value="Smartwatch">Smartwatch</option>
+  </select>
+
+  <select id="sortBox">
+    <option value="default">Default Order</option>
+    <option value="low">Price: Low to High</option>
+    <option value="high">Price: High to Low</option>
+    <option value="name">Brand Name</option>
+  </select>
+</div>
+
+<p id="watchCount"></p>
+
+<section id="watchList"></section>
+
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <span class="close" onclick="closeDetails()">×</span>
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+  </div>
+</div>
+
+<footer>
+  <p>Watch Brands Catalog © 2026</p>
+  <p>Prices are sample prices. Check the official website for current prices.</p>
+</footer>
+
+<script>
+const watches = [
+  {
+    brand: "Rolex",
+    model: "Submariner",
+    category: "Luxury",
+    price: 1250000,
+    description: "Luxury diving watch with a classic design.",
+    website: "https://www.rolex.com/",
+    image: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Omega",
+    model: "Speedmaster",
+    category: "Luxury",
+    price: 650000,
+    description: "Professional chronograph with a famous space history.",
+    website: "https://www.omegawatches.com/",
+    image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Patek Philippe",
+    model: "Nautilus",
+    category: "Luxury",
+    price: 3800000,
+    description: "High-end Swiss luxury sports watch.",
+    website: "https://www.patek.com/",
+    image: "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Audemars Piguet",
+    model: "Royal Oak",
+    category: "Luxury",
+    price: 2900000,
+    description: "Iconic luxury watch with an octagonal case.",
+    website: "https://www.audemarspiguet.com/",
+    image: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Cartier",
+    model: "Santos",
+    category: "Luxury",
+    price: 720000,
+    description: "Elegant square-shaped luxury watch.",
+    website: "https://www.cartier.com/",
+    image: "https://images.unsplash.com/photo-1495857000853-fe46c8aefc30?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Breitling",
+    model: "Navitimer",
+    category: "Luxury",
+    price: 590000,
+    description: "Pilot-inspired mechanical chronograph.",
+    website: "https://www.breitling.com/",
+    image: "https://images.unsplash.com/photo-1526045431048-f857369baa09?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "TAG Heuer",
+    model: "Carrera",
+    category: "Premium",
+    price: 390000,
+    description: "Sporty Swiss racing chronograph.",
+    website: "https://www.tagheuer.com/",
+    image: "https://images.unsplash.com/photo-1612817159949-195b6eb9e31a?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Longines",
+    model: "HydroConquest",
+    category: "Premium",
+    price: 185000,
+    description: "Automatic diving-style watch.",
+    website: "https://www.longines.com/",
+    image: "https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Tissot",
+    model: "PRX Powermatic",
+    category: "Premium",
+    price: 75000,
+    description: "Popular integrated-bracelet Swiss watch.",
+    website: "https://www.tissotwatches.com/",
+    image: "https://images.unsplash.com/photo-1619134778706-7015533a6150?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Seiko",
+    model: "Presage",
+    category: "Affordable",
+    price: 45000,
+    description: "Japanese automatic dress watch.",
+    website: "https://www.seikowatches.com/",
+    image: "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Citizen",
+    model: "Eco-Drive",
+    category: "Affordable",
+    price: 28000,
+    description: "Solar-powered watch for everyday use.",
+    website: "https://www.citizenwatch.com/",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Casio",
+    model: "G-Shock",
+    category: "Affordable",
+    price: 12000,
+    description: "Durable and shock-resistant digital watch.",
+    website: "https://www.casio.com/",
+    image: "https://images.unsplash.com/photo-1551816230-ef5deaed4a26?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Apple",
+    model: "Apple Watch",
+    category: "Smartwatch",
+    price: 49900,
+    description: "Smartwatch with health, fitness, and notifications.",
+    website: "https://www.apple.com/watch/",
+    image: "https://images.unsplash.com/photo-1544117519-31a4b719223d?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Samsung",
+    model: "Galaxy Watch",
+    category: "Smartwatch",
+    price: 34999,
+    description: "Smartwatch with fitness and health tracking.",
+    website: "https://www.samsung.com/in/watches/",
+    image: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Garmin",
+    model: "Forerunner",
+    category: "Smartwatch",
+    price: 42000,
+    description: "GPS smartwatch designed for runners and athletes.",
+    website: "https://www.garmin.com/",
+    image: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Titan",
+    model: "Edge",
+    category: "Affordable",
+    price: 22000,
+    description: "Indian fashion watch for everyday wear.",
+    website: "https://www.titan.co.in/",
+    image: "https://images.unsplash.com/photo-1523779917675-b6ed3a42a561?auto=format&fit=crop&w=800&q=80"
+  },
+
+  {
+    brand: "Timex",
+    model: "Expedition",
+    category: "Affordable",
+    price: 9500,
+    description: "Outdoor-style watch for daily activities.",
+    website: "https://timex.com/",
+    image: "https://images.unsplash.com/photo-1495704907664-81f74a7efd9b?auto=format&fit=crop&w=800&q=80"
+  }
+];
+
+const watchList = document.getElementById("watchList");
+const watchCount = document.getElementById("watchCount");
+const searchBox = document.getElementById("searchBox");
+const categoryBox = document.getElementById("categoryBox");
+const sortBox = document.getElementById("sortBox");
+
+function formatPrice(price) {
+  return "₹" + price.toLocaleString("en-IN");
+}
+
+function displayWatches() {
+  let result = [...watches];
+
+  const searchText = searchBox.value.toLowerCase();
+  const selectedCategory = categoryBox.value;
+
+  result = result.filter(watch => {
+    const matchesSearch =
+      watch.brand.toLowerCase().includes(searchText) ||
+      watch.model.toLowerCase().includes(searchText);
+
+    const matchesCategory =
+      selectedCategory === "all" ||
+      watch.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  if (sortBox.value === "low") {
+    result.sort((a, b) => a.price - b.price);
+  }
+
+  if (sortBox.value === "high") {
+    result.sort((a, b) => b.price - a.price);
+  }
+
+  if (sortBox.value === "name") {
+    result.sort((a, b) => a.brand.localeCompare(b.brand));
+  }
+
+  watchCount.textContent = result.length + " watch(es) found";
+  watchList.innerHTML = "";
+
+  if (result.length === 0) {
+    watchList.innerHTML = `
+      <h2 style="grid-column:1/-1;text-align:center">
+        No watches found
+      </h2>
+    `;
+    return;
+  }
+
+  result.forEach(watch => {
+    const originalIndex = watches.indexOf(watch);
+
+    const card = document.createElement("article");
+    card.className = "watch-card";
+
+    card.innerHTML = `
+      <div class="watch-image">
+        <img
+          src="${watch.image}"
+          alt="${watch.brand} ${watch.model}"
+          onerror="this.src='https://placehold.co/800x500/e2e8f0/172033?text=Watch+Image'"
+        >
+      </div>
+
+      <div class="watch-info">
+        <div class="brand">${watch.brand}</div>
+
+        <h2 class="watch-name">${watch.model}</h2>
+
+        <p class="description">${watch.description}</p>
+
+        <p><b>Category:</b> ${watch.category}</p>
+
+        <div class="price">${formatPrice(watch.price)}</div>
+
+        <a
+          class="watch-link"
+          href="${watch.website}"
+          target="_blank"
+          rel="noopener noreferrer">
+          Visit Official Website
+        </a>
+
+        <button
+          class="details-button"
+          onclick="showDetails(${originalIndex})">
+          View Watch Details
+        </button>
+      </div>
+    `;
+
+    watchList.appendChild(card);
+  });
+}
+
+function showDetails(index) {
+  const watch = watches[index];
+
+  document.getElementById("modalTitle").textContent =
+    watch.brand + " " + watch.model;
+
+  document.getElementById("modalText").innerHTML = `
+    <b>Brand:</b> ${watch.brand}<br>
+    <b>Model:</b> ${watch.model}<br>
+    <b>Category:</b> ${watch.category}<br>
+    <b>Sample Price:</b> ${formatPrice(watch.price)}<br><br>
+    ${watch.description}<br><br>
+
+    <a
+      href="${watch.website}"
+      target="_blank"
+      rel="noopener noreferrer">
+      Open official ${watch.brand} website
+    </a>
+  `;
+
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeDetails() {
+  document.getElementById("modal").style.display = "none";
+}
+
+searchBox.addEventListener("input", displayWatches);
+categoryBox.addEventListener("change", displayWatches);
+sortBox.addEventListener("change", displayWatches);
+
+window.addEventListener("click", function(event) {
+  const modal = document.getElementById("modal");
+
+  if (event.target === modal) {
+    closeDetails();
+  }
+});
+
+displayWatches();
+</script>
+
+</body>
+</html>
